@@ -170,7 +170,7 @@ require_once __DIR__ . '/../includes/header.php';
 
                 <?php if ($r['status'] === 'menunggu'): ?>
                   <a class="btn btn--ghost btn--sm" href="<?= url('pages/rental-edit.php?id=' . (int)$r['id']) ?>">Edit Pengajuan</a>
-                  <form action="<?= url('actions/rental-batal.php') ?>" method="POST" onsubmit="return confirm('Yakin ingin membatalkan pengajuan sewa <?= e(addslashes($r['kode'])) ?>?')" style="display:inline;">
+                  <form action="<?= url('actions/rental-batal.php') ?>" method="POST" data-confirm="Yakin ingin membatalkan pengajuan sewa <?= e($r['kode']) ?>?" data-confirm-title="Batalkan Pengajuan?" data-confirm-ok="Ya, Batalkan" data-confirm-tone="danger" style="display:inline;">
                     <?= csrf_field() ?>
                     <input type="hidden" name="penyewaan_id" value="<?= $r['id'] ?>">
                     <button class="btn btn--ghost btn--sm history-card__remove" type="submit">Batalkan</button>

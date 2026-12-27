@@ -74,7 +74,7 @@ require_once __DIR__ . '/../includes/admin-header.php';
                   <input type="hidden" name="id" value="<?= $u['id'] ?>">
                   <input type="hidden" name="aktif" value="<?= (int)$u['aktif'] === 1 ? 0 : 1 ?>">
                   <?php if ((int)$u['aktif'] === 1): ?>
-                    <button class="btn btn--ghost btn--sm" style="color:oklch(45% 0.16 27);" type="submit" onclick="return confirm('Nonaktifkan akun <?= e(addslashes($u['nama'])) ?>? Pengguna tidak akan bisa login.')">
+                    <button class="btn btn--ghost btn--sm" style="color:oklch(45% 0.16 27);" type="submit" data-confirm="Nonaktifkan akun <?= e($u['nama']) ?>? Pengguna tidak akan bisa login." data-confirm-title="Nonaktifkan Akun?" data-confirm-ok="Nonaktifkan" data-confirm-tone="danger">
                       Nonaktifkan
                     </button>
                   <?php else: ?>

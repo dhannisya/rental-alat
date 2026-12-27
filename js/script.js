@@ -153,10 +153,213 @@
     if (el) el.textContent = String(new Date().getFullYear());
   }
 
+  /* ------------------------------------------------------------------ */
+  /* 5. Modern Toast Notification & Confirmation Dialog                 */
+  /* ------------------------------------------------------------------ */
+  function toastIcon(type) {
+    if (type === "success") {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    }
+    if (type === "danger") {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+    }
+    if (type === "warning") {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+  }
+
+  function getToastStack() {
+    var stack = document.getElementById("rrToastStack");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.id = "rrToastStack";
+      stack.className = "rr-toast-stack";
+      stack.setAttribute("aria-live", "polite");
+      if (typeof stack.showPopover === "function") {
+        stack.setAttribute("popover", "manual");
+      }
+      document.body.appendChild(stack);
+    }
+    if (typeof stack.showPopover === "function") {
+      try {
+        if (!stack.matches(":popover-open")) stack.showPopover();
+      } catch (e) {}
+    }
+    return stack;
+  }
+
+  window.rrNotify = function (message, type, duration) {
+    var tone = type || "info";
+    var timeout = typeof duration === "number" ? duration : 4200;
+    var stack = getToastStack();
+
+    var toast = document.createElement("div");
+    toast.className = "rr-toast rr-toast--" + tone;
+    toast.setAttribute("role", "status");
+
+    var icon = document.createElement("span");
+    icon.className = "rr-toast__icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML = toastIcon(tone);
+
+    var body = document.createElement("div");
+    body.className = "rr-toast__body";
+    body.textContent = String(message || "");
+
+    var closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "rr-toast__close";
+    closeBtn.setAttribute("aria-label", "Tutup notifikasi");
+    closeBtn.innerHTML = "&times;";
+
+    function dismiss() {
+      toast.classList.remove("is-visible");
+      setTimeout(function () {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 220);
+    }
+
+    closeBtn.addEventListener("click", dismiss);
+    toast.appendChild(icon);
+    toast.appendChild(body);
+    toast.appendChild(closeBtn);
+    stack.appendChild(toast);
+
+    requestAnimationFrame(function () {
+      toast.classList.add("is-visible");
+    });
+
+    if (timeout > 0) {
+      setTimeout(dismiss, timeout);
+    }
+  };
+
+  window.rrConfirm = function (message, options) {
+    var opts = options || {};
+    var tone = opts.tone || "warning";
+    var title = opts.title || "Konfirmasi Tindakan";
+    var confirmText = opts.confirmText || "Ya, Lanjutkan";
+    var cancelText = opts.cancelText || "Batal";
+
+    var dlg = document.getElementById("rrConfirmDialog");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "rrConfirmDialog";
+      dlg.className = "rr-confirm-dialog";
+      dlg.innerHTML =
+        '<div class="modal-icon" data-rr-icon aria-hidden="true"></div>' +
+        '<h3 class="modal-title" data-rr-title></h3>' +
+        '<p class="modal-desc" data-rr-desc></p>' +
+        '<div class="rr-confirm-dialog__actions">' +
+          '<button type="button" class="btn btn--ghost" data-rr-cancel></button>' +
+          '<button type="button" class="btn" data-rr-ok></button>' +
+        '</div>';
+      document.body.appendChild(dlg);
+    }
+
+    var iconEl = dlg.querySelector("[data-rr-icon]");
+    var titleEl = dlg.querySelector("[data-rr-title]");
+    var descEl = dlg.querySelector("[data-rr-desc]");
+    var cancelBtn = dlg.querySelector("[data-rr-cancel]");
+    var okBtn = dlg.querySelector("[data-rr-ok]");
+
+    var iconTone = tone === "danger" ? "danger" : (tone === "primary" ? "info" : "warning");
+    iconEl.className = "modal-icon modal-icon--" + iconTone;
+    iconEl.innerHTML = toastIcon(iconTone);
+    titleEl.textContent = title;
+    descEl.textContent = String(message || "");
+    cancelBtn.textContent = cancelText;
+    okBtn.textContent = confirmText;
+    okBtn.className = "btn " + (tone === "danger" ? "btn--danger" : "btn--primary");
+
+    return new Promise(function (resolve) {
+      var settled = false;
+      function finish(result) {
+        if (settled) return;
+        settled = true;
+        dlg.removeEventListener("cancel", onCancel);
+        dlg.removeEventListener("click", onBackdrop);
+        cancelBtn.removeEventListener("click", onCancel);
+        okBtn.removeEventListener("click", onOk);
+        if (dlg.open) dlg.close();
+        resolve(result);
+      }
+      function onCancel(e) {
+        if (e) e.preventDefault();
+        finish(false);
+      }
+      function onOk() {
+        finish(true);
+      }
+      function onBackdrop(e) {
+        if (e.target === dlg) finish(false);
+      }
+
+      dlg.addEventListener("cancel", onCancel);
+      dlg.addEventListener("click", onBackdrop);
+      cancelBtn.addEventListener("click", onCancel);
+      okBtn.addEventListener("click", onOk);
+      dlg.showModal();
+      okBtn.focus();
+    });
+  };
+
+  function initDeclarativeConfirm() {
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-confirm], input[data-confirm]");
+      if (!btn) return;
+      var form = btn.form || btn.closest("form");
+      if (!form) return;
+      if (form.dataset.rrConfirmed === "1") {
+        delete form.dataset.rrConfirmed;
+        return;
+      }
+      e.preventDefault();
+      if (typeof form.reportValidity === "function" && !form.reportValidity()) {
+        return;
+      }
+      window.rrConfirm(btn.getAttribute("data-confirm"), {
+        title: btn.getAttribute("data-confirm-title") || "Konfirmasi Tindakan",
+        confirmText: btn.getAttribute("data-confirm-ok") || "Ya, Lanjutkan",
+        tone: btn.getAttribute("data-confirm-tone") || "warning"
+      }).then(function (ok) {
+        if (ok) {
+          form.dataset.rrConfirmed = "1";
+          form.submit();
+        }
+      });
+    });
+
+    document.addEventListener("submit", function (e) {
+      var form = e.target;
+      if (!form || !form.matches || !form.matches("form[data-confirm]")) return;
+      if (form.dataset.rrConfirmed === "1") {
+        delete form.dataset.rrConfirmed;
+        return;
+      }
+      e.preventDefault();
+      if (typeof form.reportValidity === "function" && !form.reportValidity()) {
+        return;
+      }
+      window.rrConfirm(form.getAttribute("data-confirm"), {
+        title: form.getAttribute("data-confirm-title") || "Konfirmasi Tindakan",
+        confirmText: form.getAttribute("data-confirm-ok") || "Ya, Lanjutkan",
+        tone: form.getAttribute("data-confirm-tone") || "warning"
+      }).then(function (ok) {
+        if (ok) {
+          form.dataset.rrConfirmed = "1";
+          form.submit();
+        }
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initMobileMenu();
     initDetailGallery();
     initEstimate();
     initYear();
+    initDeclarativeConfirm();
   });
 })();

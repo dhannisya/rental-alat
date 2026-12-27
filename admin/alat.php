@@ -123,7 +123,7 @@ require_once __DIR__ . '/../includes/admin-header.php';
               <td>
                 <div class="action-group">
                   <a class="btn btn--ghost btn--sm" href="<?= url('admin/alat-form.php?id=' . $a['id']) ?>">Edit</a>
-                  <form action="<?= url('actions/admin/alat-hapus.php') ?>" method="POST" onsubmit="return confirm('Yakin ingin menghapus alat <?= e(addslashes($a['nama'])) ?>?')" style="display:inline;">
+                  <form action="<?= url('actions/admin/alat-hapus.php') ?>" method="POST" data-confirm="Yakin ingin menghapus alat <?= e($a['nama']) ?>?" data-confirm-title="Hapus Alat?" data-confirm-ok="Ya, Hapus" data-confirm-tone="danger" style="display:inline;">
                     <?= csrf_field() ?>
                     <input type="hidden" name="id" value="<?= $a['id'] ?>">
                     <button class="btn btn--ghost btn--sm" style="color:oklch(45% 0.16 27);" type="submit">Hapus</button>

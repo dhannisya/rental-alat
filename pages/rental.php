@@ -371,7 +371,7 @@ function updateCartQty(idx, val) {
   var maxStok = cart[idx].tersedia;
   if (maxStok > 0 && q > maxStok) {
     q = maxStok;
-    alert("Stok tersedia untuk '" + cart[idx].nama + "' hanya " + maxStok + ' unit.');
+    rrNotify("Stok tersedia untuk '" + cart[idx].nama + "' hanya " + maxStok + ' unit.', 'warning');
   }
   cart[idx].jumlah = q;
   renderCart();
@@ -443,7 +443,7 @@ document.addEventListener('DOMContentLoaded', function() {
   btnAdd.addEventListener('click', function() {
     var opt = sel.options[sel.selectedIndex];
     if (!sel.value || !opt) {
-      alert('Pilih alat terlebih dahulu.');
+      rrNotify('Pilih alat terlebih dahulu.', 'warning');
       return;
     }
     var aid = parseInt(sel.value, 10);
@@ -454,11 +454,11 @@ document.addEventListener('DOMContentLoaded', function() {
     var qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
 
     if (sisaTersedia <= 0) {
-      alert("'" + nama + "' sedang disewa / semua unit sudah ada di daftar sewa (Tersedia: 0).");
+      rrNotify("'" + nama + "' sedang disewa / semua unit sudah ada di daftar sewa (Tersedia: 0).", 'warning');
       return;
     }
     if (qty > sisaTersedia) {
-      alert("Stok tersedia untuk '" + nama + "' hanya " + sisaTersedia + ' unit.');
+      rrNotify("Stok tersedia untuk '" + nama + "' hanya " + sisaTersedia + ' unit.', 'warning');
       qty = sisaTersedia;
     }
 
@@ -511,14 +511,14 @@ document.addEventListener('DOMContentLoaded', function() {
   document.getElementById('rentalForm').addEventListener('submit', function(e) {
     if (cart.length === 0) {
       e.preventDefault();
-      alert('Pilih minimal satu alat outdoor ke daftar sewa sebelum mengirim pengajuan.');
+      rrNotify('Pilih minimal satu alat outdoor ke daftar sewa sebelum mengirim pengajuan.', 'warning');
       sel.focus();
       return;
     }
     for (var i = 0; i < cart.length; i++) {
       if (cart[i].tersedia <= 0 || cart[i].jumlah > cart[i].tersedia) {
         e.preventDefault();
-        alert("Jumlah sewa '" + cart[i].nama + "' melebihi stok tersedia (" + cart[i].tersedia + ' unit). Silakan sesuaikan jumlah.');
+        rrNotify("Jumlah sewa '" + cart[i].nama + "' melebihi stok tersedia (" + cart[i].tersedia + ' unit). Silakan sesuaikan jumlah.', 'danger');
         return;
       }
     }

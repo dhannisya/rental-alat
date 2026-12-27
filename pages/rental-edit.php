@@ -196,25 +196,31 @@ function ubahJumlah(idx, val) {
   var q = parseInt(val, 10);
   var maks = cart[idx].stok;
   if (isNaN(q) || q < 1) q = 1;
-  if (q > maks) { q = maks; alert('Stok tersedia hanya ' + maks + ' unit untuk ' + cart[idx].nama + '.'); }
+  if (q > maks) { q = maks; rrNotify('Stok tersedia hanya ' + maks + ' unit untuk ' + cart[idx].nama + '.', 'warning'); }
   cart[idx].jumlah = q;
   renderCart();
 }
 
 function hapusItem(idx) {
-  if (!confirm('Hapus ' + cart[idx].nama + ' dari pengajuan?')) return;
-  var removed = cart.splice(idx, 1)[0];
-  if (removed && !katalog.some(function (k) { return k.alat_id === removed.alat_id; })) {
-    katalog.push({
-      alat_id: removed.alat_id,
-      nama: removed.nama,
-      harga: removed.harga,
-      stok: removed.stok,
-      gambar: removed.gambar
-    });
-  }
-  renderCart();
-  sinkronPilihan();
+  rrConfirm('Hapus ' + cart[idx].nama + ' dari pengajuan?', {
+    title: 'Hapus Alat?',
+    confirmText: 'Hapus',
+    tone: 'danger'
+  }).then(function (ok) {
+    if (!ok) return;
+    var removed = cart.splice(idx, 1)[0];
+    if (removed && !katalog.some(function (k) { return k.alat_id === removed.alat_id; })) {
+      katalog.push({
+        alat_id: removed.alat_id,
+        nama: removed.nama,
+        harga: removed.harga,
+        stok: removed.stok,
+        gambar: removed.gambar
+      });
+    }
+    renderCart();
+    sinkronPilihan();
+  });
 }
 
 function sinkronPilihan() {
@@ -270,7 +276,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   if (btn) {
     btn.addEventListener('click', function () {
-      if (!sel || !sel.value) { alert('Pilih alat terlebih dahulu.'); return; }
+      if (!sel || !sel.value) { rrNotify('Pilih alat terlebih dahulu.', 'warning'); return; }
       var aid = parseInt(sel.value, 10);
       var item = null;
       for (var i = 0; i < katalog.length; i++) {
@@ -280,13 +286,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
       var j = Math.max(1, parseInt(qty.value, 10) || 1);
       if (item.stok <= 0) {
-        alert('Stok ' + item.nama + ' sedang habis untuk tanggal sewa ini.');
+        rrNotify('Stok ' + item.nama + ' sedang habis untuk tanggal sewa ini.', 'warning');
         return;
       }
       if (j > item.stok) {
-        alert('Stok tersedia hanya ' + item.stok + ' unit untuk ' + item.nama +
+        rrNotify('Stok tersedia hanya ' + item.stok + ' unit untuk ' + item.nama +
               ' pada tanggal ' + document.getElementById('mulai').value + ' s/d ' +
-              document.getElementById('kembali').value + '.');
+              document.getElementById('kembali').value + '.', 'warning');
         j = item.stok;
       }
       cart.push({
@@ -310,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('editForm').addEventListener('submit', function (e) {
     if (cart.length === 0) {
       e.preventDefault();
-      alert('Pengajuan harus memiliki minimal satu alat.');
+      rrNotify('Pengajuan harus memiliki minimal satu alat.', 'warning');
     }
   });
 

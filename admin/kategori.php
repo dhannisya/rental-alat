@@ -65,7 +65,7 @@ require_once __DIR__ . '/../includes/admin-header.php';
               <td>
                 <div class="action-group">
                   <a class="btn btn--ghost btn--sm" href="<?= url('admin/kategori.php?edit_id=' . $k['id']) ?>">Edit</a>
-                  <form action="<?= url('actions/admin/kategori-hapus.php') ?>" method="POST" onsubmit="return confirm('Yakin ingin menghapus kategori <?= e(addslashes($k['nama'])) ?>?')" style="display:inline;">
+                  <form action="<?= url('actions/admin/kategori-hapus.php') ?>" method="POST" data-confirm="Yakin ingin menghapus kategori <?= e($k['nama']) ?>?" data-confirm-title="Hapus Kategori?" data-confirm-ok="Ya, Hapus" data-confirm-tone="danger" style="display:inline;">
                     <?= csrf_field() ?>
                     <input type="hidden" name="id" value="<?= $k['id'] ?>">
                     <button class="btn btn--ghost btn--sm" style="color:oklch(45% 0.16 27);" type="submit">Hapus</button>

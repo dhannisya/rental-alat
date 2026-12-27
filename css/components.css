@@ -1398,6 +1398,119 @@
   color: oklch(30% 0.12 148);
   border-color: oklch(80% 0.09 148);
 }
+
+/* ==========================================================================
+   15. Modern Toast Notification & Confirmation Dialog
+   ========================================================================== */
+.rr-toast-stack {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  left: auto;
+  bottom: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.rr-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--forest);
+  border-radius: var(--rad-md);
+  box-shadow: 0 14px 32px rgba(15, 23, 18, 0.16);
+  font-size: var(--fs-sm);
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(-10px) scale(0.98);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.rr-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+.rr-toast--success { border-left-color: oklch(45% 0.14 148); }
+.rr-toast--warning { border-left-color: oklch(62% 0.15 65); }
+.rr-toast--danger  { border-left-color: oklch(50% 0.18 27); }
+.rr-toast--info    { border-left-color: var(--forest); }
+
+.rr-toast__icon {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+.rr-toast__icon svg { width: 16px; height: 16px; }
+.rr-toast--success .rr-toast__icon { background: var(--ok-bg); color: oklch(34% 0.12 148); }
+.rr-toast--warning .rr-toast__icon { background: var(--busy-bg); color: oklch(45% 0.14 60); }
+.rr-toast--danger  .rr-toast__icon { background: var(--maint-bg); color: oklch(42% 0.16 27); }
+.rr-toast--info    .rr-toast__icon { background: var(--cream); color: var(--forest); }
+
+.rr-toast__body {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+.rr-toast__close {
+  flex-shrink: 0;
+  background: transparent;
+  border: 0;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 4px;
+  border-radius: var(--rad-sm);
+}
+.rr-toast__close:hover {
+  color: var(--ink);
+  background: var(--cream);
+}
+
+.rr-confirm-dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--rad-lg);
+  padding: var(--sp-6) var(--sp-5);
+  max-width: 420px;
+  width: calc(100% - 32px);
+  background: #fff;
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 24px 48px rgba(15, 23, 18, 0.24);
+  margin: auto;
+}
+.rr-confirm-dialog::backdrop {
+  background: rgba(15, 23, 18, 0.58);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.rr-confirm-dialog__actions {
+  display: flex;
+  gap: var(--sp-3);
+  justify-content: center;
+  margin-top: var(--sp-2);
+}
+.rr-confirm-dialog__actions .btn {
+  flex: 1;
+}
 .alert--danger {
   background: var(--maint-bg);
   color: oklch(35% 0.16 27);

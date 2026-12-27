@@ -195,7 +195,7 @@ $st = status_sewa_badge($r['status']);
             <?= csrf_field() ?>
             <input type="hidden" name="id" value="<?= $r['id'] ?>">
             <input type="hidden" name="status" value="disetujui">
-            <button class="btn btn--primary" type="submit" onclick="return confirm('Setujui transaksi <?= e($r['kode']) ?>?')">
+            <button class="btn btn--primary" type="submit" data-confirm="Setujui transaksi <?= e($r['kode']) ?>?" data-confirm-title="Setujui Pengajuan?" data-confirm-ok="Ya, Setujui" data-confirm-tone="primary">
               ✓ Setujui Pengajuan
             </button>
           </form>
@@ -207,7 +207,7 @@ $st = status_sewa_badge($r['status']);
               <input type="hidden" name="id" value="<?= $r['id'] ?>">
               <input type="hidden" name="status" value="ditolak">
               <textarea class="textarea" name="alasan_penolakan" rows="2" placeholder="Wajib tuliskan alasan penolakan..." required style="margin-bottom:var(--sp-2);font-size:var(--fs-xs);"></textarea>
-              <button class="btn btn--danger btn--sm" type="submit" onclick="return confirm('Yakin ingin menolak pengajuan ini?')">Konfirmasi Tolak</button>
+              <button class="btn btn--danger btn--sm" type="submit" data-confirm="Yakin ingin menolak pengajuan ini?" data-confirm-title="Tolak Pengajuan?" data-confirm-ok="Ya, Tolak" data-confirm-tone="danger">Konfirmasi Tolak</button>
             </form>
           </details>
         </div>
@@ -228,7 +228,7 @@ $st = status_sewa_badge($r['status']);
               <label for="fsk2">Foto barang diserahkan ke penyewa <span class="req">*</span></label>
               <input class="input" type="file" id="fsk2" name="foto_serah_keluar_2" accept="image/jpeg,image/png,image/webp" required>
             </div>
-            <button class="btn btn--primary" type="submit" onclick="return confirm('Konfirmasi serah terima alat ke penyewa?')">
+            <button class="btn btn--primary" type="submit" data-confirm="Konfirmasi serah terima alat ke penyewa?" data-confirm-title="Konfirmasi Serah Terima?" data-confirm-ok="Ya, Serahkan" data-confirm-tone="primary">
               ✓ Serah Terima (Sedang Dipinjam)
             </button>
           </form>
@@ -250,7 +250,7 @@ $st = status_sewa_badge($r['status']);
                 <span class="hint">Alasan ini akan ditampilkan kepada penyewa.</span>
               </div>
               <button class="btn btn--danger btn--sm" type="submit" style="justify-self:start;"
-                      onclick="return confirm('Yakin ingin membatalkan transaksi ini?')">
+                      data-confirm="Yakin ingin membatalkan transaksi ini?" data-confirm-title="Batalkan Transaksi?" data-confirm-ok="Ya, Batalkan" data-confirm-tone="danger">
                 Konfirmasi Batalkan
               </button>
             </form>
@@ -271,7 +271,7 @@ $st = status_sewa_badge($r['status']);
             <label for="fskb2">Foto penyewa menyerahkan barang <span class="req">*</span></label>
             <input class="input" type="file" id="fskb2" name="foto_serah_kembali_2" accept="image/jpeg,image/png,image/webp" required>
           </div>
-          <button class="btn btn--primary" type="submit" onclick="return confirm('Konfirmasi bahwa alat telah dikembalikan lengkap dan transaksi selesai?')">
+          <button class="btn btn--primary" type="submit" data-confirm="Konfirmasi bahwa alat telah dikembalikan lengkap dan transaksi selesai?" data-confirm-title="Selesaikan Transaksi?" data-confirm-ok="Ya, Selesai" data-confirm-tone="primary">
             ✓ Konfirmasi Selesai (Alat Kembali)
           </button>
         </form>
