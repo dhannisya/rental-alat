@@ -189,32 +189,64 @@
     return stack;
   }
 
+  function pillIcon(type) {
+    if (type === "success") {
+      return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.3 7.7-4.9 5a1 1 0 0 1-1.4 0l-2.3-2.3a1 1 0 1 1 1.4-1.4l1.6 1.6 4.2-4.3a1 1 0 0 1 1.4 1.4Z"/></svg>';
+    }
+    if (type === "warning" || type === "danger") {
+      return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0ZM12 9a1 1 0 0 1 1 1v4a1 1 0 0 1-2 0v-4a1 1 0 0 1 1-1Zm0 9a1.25 1.25 0 1 1 1.25-1.25A1.25 1.25 0 0 1 12 18Z"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 15h-2v-6h2Zm0-8h-2V7h2Z"/></svg>';
+  }
+
   window.rrNotify = function (message, type, duration) {
     var tone = type || "info";
-    var timeout = typeof duration === "number" ? duration : 2800;
+    var timeout = typeof duration === "number" ? duration : 3000;
     var stack = getToastStack();
 
     // Tampilkan satu pop-up tengah terbaru agar rapi dan tidak menumpuk
     stack.innerHTML = "";
 
+    var titleMap = {
+      success: "Berhasil",
+      warning: "Perhatian",
+      danger: "Tidak Dapat Diproses",
+      info: "Informasi"
+    };
+
     var toast = document.createElement("div");
     toast.className = "rr-toast rr-toast--" + tone;
     toast.setAttribute("role", "status");
 
+    var main = document.createElement("div");
+    main.className = "rr-toast__main";
+
+    var head = document.createElement("div");
+    head.className = "rr-toast__head";
+
     var icon = document.createElement("span");
     icon.className = "rr-toast__icon";
     icon.setAttribute("aria-hidden", "true");
-    icon.innerHTML = toastIcon(tone);
+    icon.innerHTML = pillIcon(tone);
+
+    var title = document.createElement("span");
+    title.className = "rr-toast__title";
+    title.textContent = titleMap[tone] || "Perhatian";
+
+    head.appendChild(icon);
+    head.appendChild(title);
 
     var body = document.createElement("div");
     body.className = "rr-toast__body";
     body.textContent = String(message || "");
 
-    var closeBtn = document.createElement("button");
-    closeBtn.type = "button";
-    closeBtn.className = "rr-toast__close";
-    closeBtn.setAttribute("aria-label", "Tutup notifikasi");
-    closeBtn.innerHTML = "&times;";
+    main.appendChild(head);
+    main.appendChild(body);
+
+    var actionBtn = document.createElement("button");
+    actionBtn.type = "button";
+    actionBtn.className = "rr-toast__btn";
+    actionBtn.textContent = "Mengerti";
 
     var closed = false;
     function dismiss() {
@@ -234,10 +266,9 @@
     stack.onclick = function (e) {
       if (e.target === stack) dismiss();
     };
-    closeBtn.addEventListener("click", dismiss);
-    toast.appendChild(closeBtn);
-    toast.appendChild(icon);
-    toast.appendChild(body);
+    actionBtn.addEventListener("click", dismiss);
+    toast.appendChild(main);
+    toast.appendChild(actionBtn);
     stack.appendChild(toast);
 
     requestAnimationFrame(function () {
