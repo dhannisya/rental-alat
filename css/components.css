@@ -1431,19 +1431,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 16px 14px 22px;
-  width: min(560px, calc(100vw - 32px));
-  background: oklch(96% 0.025 150);
+  padding: 16px 18px;
+  width: min(500px, calc(100vw - 32px));
+  background: var(--paper);
   color: var(--ink);
-  border: 1.5px solid var(--dark);
-  border-radius: 999px;
-  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.72), 0 20px 44px rgba(15, 23, 18, 0.24);
+  border: 1px solid oklch(42% 0.09 150 / 0.28);
+  border-radius: var(--r-md);
+  box-shadow: 0 0 0 4px oklch(42% 0.09 150 / 0.08), var(--sh-lg);
   font-size: var(--fs-sm);
-  line-height: 1.45;
+  line-height: 1.5;
   text-align: left;
   opacity: 0;
-  transform: translateY(10px) scale(0.96);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  transform: translateY(8px) scale(0.98);
+  transition: opacity 0.18s var(--ease), transform 0.18s var(--ease);
 }
 .rr-toast.is-visible {
   opacity: 1;
@@ -1451,13 +1451,14 @@
 }
 .rr-toast--danger {
   background: var(--maint-bg);
-  border-color: var(--maint);
+  border-color: oklch(52% 0.18 27 / 0.32);
+  box-shadow: 0 0 0 4px oklch(52% 0.18 27 / 0.08), var(--sh-lg);
 }
 .rr-toast--warning,
 .rr-toast--success,
 .rr-toast--info {
-  background: oklch(96% 0.025 150);
-  border-color: var(--dark);
+  background: oklch(97% 0.015 150);
+  border-color: oklch(42% 0.09 150 / 0.28);
 }
 
 .rr-toast__main {
@@ -1470,49 +1471,54 @@
 .rr-toast__head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 }
 .rr-toast__icon {
   flex-shrink: 0;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-sm);
+  background: oklch(42% 0.09 150 / 0.12);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--dark);
 }
 .rr-toast--danger .rr-toast__icon {
+  background: oklch(52% 0.18 27 / 0.12);
   color: var(--maint);
 }
 .rr-toast__icon svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
 }
 .rr-toast__title {
-  font-weight: 700;
-  font-size: var(--fs-base);
+  font-weight: 600;
+  font-size: var(--fs-sm);
   color: var(--ink);
-  line-height: 1.25;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
 }
 .rr-toast__body {
   font-weight: 400;
   font-size: var(--fs-sm);
-  color: var(--muted);
-  padding-left: 28px;
+  color: var(--ink-soft);
+  padding-left: 33px;
 }
 .rr-toast__btn {
   flex-shrink: 0;
-  border: 0;
-  border-radius: 999px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: var(--dark);
   color: #fff;
   font-family: var(--font-body);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
   font-weight: 600;
-  padding: 11px 22px;
+  padding: 8px 14px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease, transform 0.15s ease;
+  box-shadow: var(--sh-sm);
+  transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
 .rr-toast__btn:hover {
   background: var(--forest);
@@ -1531,8 +1537,8 @@
   .rr-toast {
     flex-direction: column;
     align-items: stretch;
-    border-radius: 22px;
-    padding: 16px;
+    border-radius: var(--r-md);
+    padding: 14px 16px;
     gap: 12px;
   }
   .rr-toast__body {
@@ -1541,6 +1547,7 @@
   .rr-toast__btn {
     width: 100%;
     text-align: center;
+    padding: 10px 14px;
   }
 }
 
