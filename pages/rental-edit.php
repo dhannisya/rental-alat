@@ -290,10 +290,9 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
       if (j > item.stok) {
-        rrNotify('Stok tersedia hanya ' + item.stok + ' unit untuk ' + item.nama +
-              ' pada tanggal ' + document.getElementById('mulai').value + ' s/d ' +
-              document.getElementById('kembali').value + '.', 'warning');
-        j = item.stok;
+        rrNotify('Stok tersedia hanya ' + item.stok + ' unit untuk ' + item.nama + '. Silakan masukkan jumlah yang sesuai.', 'warning');
+        qty.focus();
+        return;
       }
       cart.push({
         alat_id: item.alat_id,

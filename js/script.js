@@ -191,8 +191,11 @@
 
   window.rrNotify = function (message, type, duration) {
     var tone = type || "info";
-    var timeout = typeof duration === "number" ? duration : 4200;
+    var timeout = typeof duration === "number" ? duration : 2800;
     var stack = getToastStack();
+
+    // Tampilkan satu pop-up tengah terbaru agar rapi dan tidak menumpuk
+    stack.innerHTML = "";
 
     var toast = document.createElement("div");
     toast.className = "rr-toast rr-toast--" + tone;
@@ -213,17 +216,28 @@
     closeBtn.setAttribute("aria-label", "Tutup notifikasi");
     closeBtn.innerHTML = "&times;";
 
+    var closed = false;
     function dismiss() {
+      if (closed) return;
+      closed = true;
       toast.classList.remove("is-visible");
       setTimeout(function () {
         if (toast.parentNode) toast.parentNode.removeChild(toast);
-      }, 220);
+        if (stack.children.length === 0 && typeof stack.hidePopover === "function") {
+          try {
+            if (stack.matches(":popover-open")) stack.hidePopover();
+          } catch (e) {}
+        }
+      }, 200);
     }
 
+    stack.onclick = function (e) {
+      if (e.target === stack) dismiss();
+    };
     closeBtn.addEventListener("click", dismiss);
+    toast.appendChild(closeBtn);
     toast.appendChild(icon);
     toast.appendChild(body);
-    toast.appendChild(closeBtn);
     stack.appendChild(toast);
 
     requestAnimationFrame(function () {

@@ -458,8 +458,9 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
     if (qty > sisaTersedia) {
-      rrNotify("Stok tersedia untuk '" + nama + "' hanya " + sisaTersedia + ' unit.', 'warning');
-      qty = sisaTersedia;
+      rrNotify("Stok tersedia untuk '" + nama + "' hanya " + sisaTersedia + ' unit. Silakan masukkan jumlah yang sesuai.', 'warning');
+      qtyInput.focus();
+      return;
     }
 
     // Cek apakah alat sudah ada di keranjang, jika ada tambahkan jumlahnya
