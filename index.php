@@ -31,6 +31,9 @@ if (count($populerList) < 4) {
 }
 
 $stokTerpakai = stok_terpakai_semua($pdo);
+$ulasanAlatMap = ulasan_ringkasan_alat($pdo);
+$ulasanGlobal = ulasan_ringkasan_global($pdo);
+$ulasanTerbaru = ulasan_terbaru($pdo, 6);
 
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -61,7 +64,10 @@ require_once __DIR__ . '/includes/header.php';
         <dl class="hero__stats">
           <div class="hero__stat"><b>120+</b><span>Alat siap sewa</span></div>
           <div class="hero__stat"><b>3.500+</b><span>Penyewa puas</span></div>
-          <div class="hero__stat"><b>4.9/5</b><span>Rating pelanggan</span></div>
+          <div class="hero__stat">
+            <b><?= $ulasanGlobal['total'] > 0 ? number_format($ulasanGlobal['rata_rata'], 1) . '/5' : '—/5' ?></b>
+            <span><?= $ulasanGlobal['total'] > 0 ? $ulasanGlobal['total'] . ' ulasan pelanggan' : 'Rating pelanggan' ?></span>
+          </div>
         </dl>
       </div>
 
@@ -138,6 +144,14 @@ require_once __DIR__ . '/includes/header.php';
 
               <span class="product-card__cat"><?= e($p['nama_kategori']) ?></span>
               <h3 class="product-card__name"><?= e($p['nama']) ?></h3>
+              <?php if (!empty($ulasanAlatMap[(int)$p['id']])): ?>
+                <?php $rt = $ulasanAlatMap[(int)$p['id']]; ?>
+                <div class="rating-inline">
+                  <?= render_bintang($rt['rata_rata'], 14) ?>
+                  <strong><?= number_format($rt['rata_rata'], 1) ?></strong>
+                  <span>(<?= $rt['total'] ?>)</span>
+                </div>
+              <?php endif; ?>
               <div class="product-card__foot" style="flex-wrap:wrap;gap:var(--sp-2);">
                 <p class="price"><?= rupiah($p['harga_per_hari']) ?> <small>/ hari</small></p>
                 <div style="display:inline-flex;gap:6px;align-items:center;">
@@ -238,8 +252,43 @@ require_once __DIR__ . '/includes/header.php';
     </div>
   </section>
 
+  <!-- ================= ULASAN PELANGGAN ================= -->
+  <section class="section section--paper" aria-labelledby="ulasan-title">
+    <div class="container">
+      <div class="section-head section-head--center">
+        <span class="eyebrow">Kepuasan Pelanggan</span>
+        <h2 id="ulasan-title">Apa kata penyewa RimbaRent</h2>
+        <?php if ($ulasanGlobal['total'] > 0): ?>
+          <p class="lead center">Rata-rata kepuasan <strong><?= number_format($ulasanGlobal['rata_rata'], 1) ?>/5</strong> dari <?= $ulasanGlobal['total'] ?> ulasan penyewa terverifikasi.</p>
+        <?php else: ?>
+          <p class="lead center">Rating dan komentar dari penyewa yang telah menyelesaikan rental akan tampil di sini.</p>
+        <?php endif; ?>
+      </div>
+
+      <?php if (!empty($ulasanTerbaru)): ?>
+        <div class="reviews-grid">
+          <?php foreach ($ulasanTerbaru as $ul): ?>
+            <article class="review-card">
+              <div class="review-card__top">
+                <div>
+                  <div class="review-card__author"><?= e($ul['nama_penyewa']) ?></div>
+                  <div class="review-card__meta"><?= format_tanggal($ul['created_at']) ?></div>
+                </div>
+                <?= render_bintang((float)$ul['rating'], 15) ?>
+              </div>
+              <p class="review-card__body"><?= nl2br(e($ul['komentar'])) ?></p>
+              <?php if (!empty($ul['ringkasan_alat'])): ?>
+                <div class="review-card__items">Menyewa: <strong><?= e($ul['ringkasan_alat']) ?></strong></div>
+              <?php endif; ?>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+    </div>
+  </section>
+
   <!-- ================= CTA ================= -->
-  <section class="section section--paper" aria-labelledby="cta-title">
+  <section class="section section--cream" aria-labelledby="cta-title">
     <div class="container">
       <div class="cta-band">
         <div>

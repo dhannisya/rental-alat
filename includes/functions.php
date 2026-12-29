@@ -452,3 +452,114 @@ function status_sewa_badge(string $status): array {
             return ['text' => 'Menunggu Konfirmasi', 'cls' => 'badge--busy'];
     }
 }
+
+function ulasan_valid(int $rating, string $komentar): bool {
+    $len = function_exists('mb_strlen') ? mb_strlen(trim($komentar)) : strlen(trim($komentar));
+    return $rating >= 1 && $rating <= 5 && $len >= 3 && $len <= 1000;
+}
+
+function render_bintang(float $rating, int $size = 16): string {
+    $rounded = (int)round($rating);
+    $html = '<span class="rating-stars" aria-label="Rating ' . e(number_format($rating, 1)) . ' dari 5">';
+    for ($i = 1; $i <= 5; $i++) {
+        $filled = $i <= $rounded;
+        $fill = $filled ? 'oklch(72% 0.16 75)' : 'none';
+        $stroke = $filled ? 'oklch(62% 0.16 75)' : 'oklch(74% 0.02 70)';
+        $html .= '<svg viewBox="0 0 24 24" width="' . $size . '" height="' . $size . '" fill="' . $fill . '" stroke="' . $stroke . '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>';
+    }
+    $html .= '</span>';
+    return $html;
+}
+
+/**
+ * Ringkasan rating & jumlah ulasan per alat_id.
+ * @return array<int, array{rata_rata: float, total: int}>
+ */
+function ulasan_ringkasan_alat(PDO $pdo): array {
+    try {
+        $rows = $pdo->query("
+            SELECT d.alat_id,
+                   ROUND(AVG(ul.rating), 1) AS rata_rata,
+                   COUNT(DISTINCT ul.id) AS total_ulasan
+            FROM ulasan ul
+            JOIN penyewaan p ON p.id = ul.penyewaan_id
+            JOIN penyewaan_detail d ON d.penyewaan_id = p.id
+            GROUP BY d.alat_id
+        ")->fetchAll();
+        $map = [];
+        foreach ($rows as $row) {
+            $map[(int)$row['alat_id']] = [
+                'rata_rata' => (float)$row['rata_rata'],
+                'total'     => (int)$row['total_ulasan'],
+            ];
+        }
+        return $map;
+    } catch (PDOException $e) {
+        return [];
+    }
+}
+
+/**
+ * Ringkasan rating global seluruh ulasan pelanggan.
+ * @return array{rata_rata: float, total: int}
+ */
+function ulasan_ringkasan_global(PDO $pdo): array {
+    try {
+        $row = $pdo->query("
+            SELECT COALESCE(ROUND(AVG(rating), 1), 0) AS rata_rata,
+                   COUNT(*) AS total_ulasan
+            FROM ulasan
+        ")->fetch();
+        return [
+            'rata_rata' => (float)($row['rata_rata'] ?? 0),
+            'total'     => (int)($row['total_ulasan'] ?? 0),
+        ];
+    } catch (PDOException $e) {
+        return ['rata_rata' => 0.0, 'total' => 0];
+    }
+}
+
+/**
+ * Daftar ulasan untuk satu alat tertentu (berdasarkan penyewaan yang memuat alat tersebut).
+ */
+function ulasan_untuk_alat(PDO $pdo, int $alatId, int $limit = 20): array {
+    try {
+        $stmt = $pdo->prepare("
+            SELECT DISTINCT ul.id, ul.rating, ul.komentar, ul.created_at,
+                   u.nama AS nama_penyewa, p.kode AS kode_sewa
+            FROM ulasan ul
+            JOIN penyewaan p ON p.id = ul.penyewaan_id
+            JOIN penyewaan_detail d ON d.penyewaan_id = p.id
+            JOIN users u ON u.id = ul.user_id
+            WHERE d.alat_id = ?
+            ORDER BY ul.id DESC
+            LIMIT " . max(1, (int)$limit)
+        );
+        $stmt->execute([$alatId]);
+        return $stmt->fetchAll();
+    } catch (PDOException $e) {
+        return [];
+    }
+}
+
+/**
+ * Daftar ulasan terbaru untuk beranda / ringkasan kepuasan pelanggan.
+ */
+function ulasan_terbaru(PDO $pdo, int $limit = 6): array {
+    try {
+        $ringkasanSql = db_ringkasan_alat_sql($pdo);
+        $stmt = $pdo->query("
+            SELECT ul.id, ul.penyewaan_id, ul.rating, ul.komentar, ul.created_at,
+                   u.nama AS nama_penyewa, p.kode AS kode_sewa,
+                   {$ringkasanSql} AS ringkasan_alat
+            FROM ulasan ul
+            JOIN penyewaan p ON p.id = ul.penyewaan_id
+            JOIN users u ON u.id = ul.user_id
+            ORDER BY ul.id DESC
+            LIMIT " . max(1, (int)$limit)
+        );
+        return $stmt->fetchAll();
+    } catch (PDOException $e) {
+        return [];
+    }
+}

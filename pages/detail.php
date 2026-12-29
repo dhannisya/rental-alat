@@ -26,6 +26,9 @@ $sisaStok = ($alat['status'] === 'maintenance')
     ? 0
     : hitung_sisa_stok((int)$alat['stok'], hitung_stok_terpakai($pdo, (int)$alat['id']));
 $imgSrc = strpos($alat['gambar'], 'http') === 0 ? $alat['gambar'] : asset($alat['gambar']);
+$ulasanAlatMap = ulasan_ringkasan_alat($pdo);
+$ratingAlat = $ulasanAlatMap[(int)$alat['id']] ?? null;
+$ulasanAlatList = ulasan_untuk_alat($pdo, (int)$alat['id'], 12);
 
 $pageTitle = $alat['nama'] . ' — Detail Alat — RimbaRent';
 $activeNav = 'katalog';
@@ -77,6 +80,13 @@ require_once __DIR__ . '/../includes/header.php';
 
           <h1 class="detail-title" id="tool-title" style="margin-top:var(--sp-3);"><?= e($alat['nama']) ?></h1>
           <p class="text-muted">Kode: <strong><?= e($alat['kode']) ?></strong> · Kategori: <strong><?= e($alat['nama_kategori']) ?></strong></p>
+          <?php if ($ratingAlat): ?>
+            <div class="rating-inline" style="margin-top:var(--sp-2);">
+              <?= render_bintang($ratingAlat['rata_rata'], 16) ?>
+              <strong><?= number_format($ratingAlat['rata_rata'], 1) ?></strong>
+              <span>(<?= $ratingAlat['total'] ?> ulasan penyewa)</span>
+            </div>
+          <?php endif; ?>
 
           <div class="detail-price-row mt-6">
             <p class="price"><?= rupiah($alat['harga_per_hari']) ?> <small>/ hari</small></p>
@@ -118,6 +128,38 @@ require_once __DIR__ . '/../includes/header.php';
         </div>
 
       </div>
+    </div>
+  </section>
+
+  <!-- ================= ULASAN PENYEWA ================= -->
+  <section class="section section--cream" aria-labelledby="ulasan-alat-title">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Kepuasan Pelanggan</span>
+        <h2 id="ulasan-alat-title">Ulasan penyewa untuk alat ini</h2>
+        <?php if ($ratingAlat): ?>
+          <p class="lead">Rata-rata <strong><?= number_format($ratingAlat['rata_rata'], 1) ?>/5</strong> dari <?= $ratingAlat['total'] ?> ulasan penyewa yang sudah menyelesaikan sewa.</p>
+        <?php else: ?>
+          <p class="lead">Belum ada ulasan untuk alat ini. Selesaikan penyewaan untuk menjadi yang pertama memberi ulasan.</p>
+        <?php endif; ?>
+      </div>
+
+      <?php if (!empty($ulasanAlatList)): ?>
+        <div class="reviews-grid">
+          <?php foreach ($ulasanAlatList as $ul): ?>
+            <article class="review-card">
+              <div class="review-card__top">
+                <div>
+                  <div class="review-card__author"><?= e($ul['nama_penyewa']) ?></div>
+                  <div class="review-card__meta"><?= format_tanggal($ul['created_at']) ?> · <?= e($ul['kode_sewa']) ?></div>
+                </div>
+                <?= render_bintang((float)$ul['rating'], 15) ?>
+              </div>
+              <p class="review-card__body"><?= nl2br(e($ul['komentar'])) ?></p>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
     </div>
   </section>
 

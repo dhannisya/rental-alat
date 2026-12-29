@@ -36,6 +36,7 @@ $stmt->execute($params);
 $alatList = $stmt->fetchAll();
 
 $stokTerpakai = stok_terpakai_semua($pdo);
+$ulasanAlatMap = ulasan_ringkasan_alat($pdo);
 
 require_once __DIR__ . '/../includes/header.php';
 ?>
@@ -115,6 +116,14 @@ require_once __DIR__ . '/../includes/header.php';
                 <div class="product-card__meta">
                   Kondisi: <?= e($p['kondisi']) ?><?= !empty($p['berat']) ? ' · ' . e($p['berat']) : '' ?>
                 </div>
+                <?php if (!empty($ulasanAlatMap[(int)$p['id']])): ?>
+                  <?php $rt = $ulasanAlatMap[(int)$p['id']]; ?>
+                  <div class="rating-inline">
+                    <?= render_bintang($rt['rata_rata'], 14) ?>
+                    <strong><?= number_format($rt['rata_rata'], 1) ?></strong>
+                    <span>(<?= $rt['total'] ?>)</span>
+                  </div>
+                <?php endif; ?>
                 <div class="product-card__foot" style="flex-wrap:wrap;gap:var(--sp-2);">
                   <p class="price"><?= rupiah($p['harga_per_hari']) ?> <small>/ hari</small></p>
                   <div style="display:inline-flex;gap:6px;align-items:center;">

@@ -39,6 +39,19 @@ foreach ($riwayatList as $r) {
     }
 }
 
+$ulasanBySewa = [];
+if (!empty($sewaIds)) {
+    try {
+        $ulStmt = $pdo->prepare("SELECT penyewaan_id, rating, komentar, created_at FROM ulasan WHERE user_id = ?");
+        $ulStmt->execute([$u['id']]);
+        while ($ul = $ulStmt->fetch()) {
+            $ulasanBySewa[(int)$ul['penyewaan_id']] = $ul;
+        }
+    } catch (PDOException $e) {
+        $ulasanBySewa = [];
+    }
+}
+
 $pageTitle = 'Riwayat Sewa — RimbaRent';
 $activeNav = 'riwayat';
 require_once __DIR__ . '/../includes/header.php';
@@ -177,6 +190,53 @@ require_once __DIR__ . '/../includes/header.php';
                   </form>
                 <?php endif; ?>
               </div>
+
+              <?php if ($r['status'] === 'selesai'): ?>
+                <?php $ulasan = $ulasanBySewa[(int)$r['id']] ?? null; ?>
+                <?php if ($ulasan): ?>
+                  <div class="review-box">
+                    <div class="review-box__head">
+                      <h4 class="review-box__title">Ulasan Kamu</h4>
+                      <div class="rating-inline">
+                        <?= render_bintang((float)$ulasan['rating']) ?>
+                        <strong><?= (int)$ulasan['rating'] ?>/5</strong>
+                        <span>· <?= format_tanggal($ulasan['created_at']) ?></span>
+                      </div>
+                    </div>
+                    <p class="review-box__comment"><?= nl2br(e($ulasan['komentar'])) ?></p>
+                  </div>
+                <?php else: ?>
+                  <div class="review-box">
+                    <div class="review-box__head">
+                      <h4 class="review-box__title">Beri Rating &amp; Komentar Kepuasan</h4>
+                      <span class="text-muted" style="font-size:var(--fs-xs);">Bantu kami meningkatkan layanan RimbaRent</span>
+                    </div>
+                    <form action="<?= url('actions/ulasan-simpan.php') ?>" method="POST" style="display:flex;flex-direction:column;gap:var(--sp-3);margin-top:var(--sp-2);">
+                      <?= csrf_field() ?>
+                      <input type="hidden" name="penyewaan_id" value="<?= (int)$r['id'] ?>">
+                      <div>
+                        <span style="display:block;font-size:var(--fs-xs);font-weight:600;margin-bottom:4px;">Pilih Rating:</span>
+                        <div class="rating-picker" role="radiogroup" aria-label="Pilih rating bintang">
+                          <?php for ($star = 5; $star >= 1; $star--): ?>
+                            <?php $starId = 'rate-' . (int)$r['id'] . '-' . $star; ?>
+                            <input type="radio" id="<?= $starId ?>" name="rating" value="<?= $star ?>" <?= $star === 5 ? 'checked' : '' ?> required>
+                            <label for="<?= $starId ?>" title="<?= $star ?> bintang" aria-label="<?= $star ?> bintang">
+                              <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            </label>
+                          <?php endfor; ?>
+                        </div>
+                      </div>
+                      <div>
+                        <label for="komentar-<?= (int)$r['id'] ?>" style="display:block;font-size:var(--fs-xs);font-weight:600;margin-bottom:4px;">Komentar / Pengalaman Sewa:</label>
+                        <textarea class="textarea" id="komentar-<?= (int)$r['id'] ?>" name="komentar" rows="2" minlength="3" maxlength="1000" required placeholder="Ceritakan kondisi alat, pelayanan, dan kepuasanmu menyewa di RimbaRent..."></textarea>
+                      </div>
+                      <div>
+                        <button class="btn btn--primary btn--sm" type="submit">Kirim Ulasan</button>
+                      </div>
+                    </form>
+                  </div>
+                <?php endif; ?>
+              <?php endif; ?>
             </article>
           <?php endforeach; ?>
         </div>

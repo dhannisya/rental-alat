@@ -5,6 +5,7 @@ CREATE DATABASE IF NOT EXISTS `rimbarent` CHARACTER SET utf8mb4 COLLATE utf8mb4_
 USE `rimbarent`;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `ulasan`;
 DROP TABLE IF EXISTS `penyewaan_detail`;
 DROP TABLE IF EXISTS `penyewaan`;
 DROP TABLE IF EXISTS `alat`;
@@ -90,6 +91,20 @@ CREATE TABLE `penyewaan_detail` (
   CONSTRAINT `fk_detail_penyewaan` FOREIGN KEY (`penyewaan_id`) REFERENCES `penyewaan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `fk_detail_alat` FOREIGN KEY (`alat_id`) REFERENCES `alat` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
   UNIQUE KEY `uniq_sewa_alat` (`penyewaan_id`, `alat_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. Tabel ulasan (Rating & Komentar Kepuasan Pelanggan)
+CREATE TABLE `ulasan` (
+  `id` INT AUTO_INCREMENT PRIMARY KEY,
+  `penyewaan_id` INT NOT NULL UNIQUE,
+  `user_id` INT NOT NULL,
+  `rating` TINYINT NOT NULL,
+  `komentar` TEXT NOT NULL,
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_ulasan_penyewaan` FOREIGN KEY (`penyewaan_id`) REFERENCES `penyewaan` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_ulasan_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_ulasan_rating` CHECK (`rating` BETWEEN 1 AND 5)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==========================================================

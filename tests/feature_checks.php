@@ -154,4 +154,38 @@ check($sessionHandler->destroy('sess-1') === true && $sessionHandler->read('sess
 $alatForm = file_get_contents(__DIR__ . '/../admin/alat-form.php');
 check(str_contains($alatForm, 'id="kode" name="kode"'), 'alat-form submits kode on edit');
 
+// Rating & Ulasan checks
+check(str_contains($schema, 'CREATE TABLE `ulasan`'), 'MySQL schema contains ulasan table');
+check(str_contains($pgSchema, 'CREATE TABLE ulasan'), 'Supabase schema contains ulasan table');
+check(is_file(__DIR__ . '/../database/migrasi_ulasan.sql'), 'MySQL ulasan migration exists');
+check(is_file(__DIR__ . '/../database/migrasi_ulasan_postgres.sql'), 'PostgreSQL ulasan migration exists');
+
+check(ulasan_valid(5, 'Alat sangat bersih dan terawat.'), 'valid 5-star review accepted');
+check(!ulasan_valid(0, 'Bagus'), '0-star rating rejected');
+check(!ulasan_valid(6, 'Bagus'), '6-star rating rejected');
+check(!ulasan_valid(4, 'Ok'), 'too short comment rejected');
+
+$ulasanHandler = file_get_contents(__DIR__ . '/../actions/ulasan-simpan.php');
+check(str_contains($ulasanHandler, 'WHERE id = ? AND user_id = ?'), 'review handler verifies rental ownership');
+check(str_contains($ulasanHandler, "status'] !== 'selesai'"), 'review handler restricts reviews to completed rentals');
+
+$memPdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY, nama TEXT NOT NULL)');
+$memPdo->exec('CREATE TABLE ulasan (id INTEGER PRIMARY KEY AUTOINCREMENT, penyewaan_id INTEGER NOT NULL UNIQUE, user_id INTEGER NOT NULL, rating INTEGER NOT NULL, komentar TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)');
+$memPdo->exec("ALTER TABLE alat ADD COLUMN nama TEXT DEFAULT 'Alat'");
+$memPdo->exec("ALTER TABLE penyewaan ADD COLUMN kode TEXT DEFAULT 'R-TEST'");
+$memPdo->exec("INSERT INTO users (id, nama) VALUES (10, 'Siti Aminah')");
+$memPdo->exec("INSERT INTO ulasan (penyewaan_id, user_id, rating, komentar) VALUES (3, 10, 5, 'Tenda bersih dan pengiriman cepat')");
+
+$globalStats = ulasan_ringkasan_global($memPdo);
+check($globalStats['total'] === 1 && $globalStats['rata_rata'] === 5.0, 'global review stats compute average and count');
+
+$alatStats = ulasan_ringkasan_alat($memPdo);
+check(($alatStats[1]['total'] ?? 0) === 1 && ($alatStats[1]['rata_rata'] ?? 0.0) === 5.0, 'per-tool review stats aggregate through penyewaan_detail');
+
+$alatReviews = ulasan_untuk_alat($memPdo, 1);
+check(count($alatReviews) === 1 && $alatReviews[0]['nama_penyewa'] === 'Siti Aminah', 'ulasan_untuk_alat returns reviewer and comment');
+
+$latestReviews = ulasan_terbaru($memPdo, 5);
+check(count($latestReviews) === 1 && !empty($latestReviews[0]['ringkasan_alat']), 'ulasan_terbaru includes rented items summary');
+
 fwrite(STDOUT, "PASS: feature checks\n");

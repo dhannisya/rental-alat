@@ -53,6 +53,15 @@ foreach ($items as &$it) {
 unset($it);
 
 $st = status_sewa_badge($r['status']);
+
+$ulasanSewa = null;
+try {
+    $ulStmt = $pdo->prepare("SELECT rating, komentar, created_at FROM ulasan WHERE penyewaan_id = ? LIMIT 1");
+    $ulStmt->execute([$id]);
+    $ulasanSewa = $ulStmt->fetch() ?: null;
+} catch (PDOException $e) {
+    $ulasanSewa = null;
+}
 ?>
 
 <div class="modal-dialog-content">
@@ -148,6 +157,16 @@ $st = status_sewa_badge($r['status']);
     <?php if (!empty($r['catatan'])): ?>
       <div style="margin-bottom:var(--sp-4);font-size:var(--fs-sm);padding:var(--sp-3);background:var(--paper);border-radius:var(--rad-sm);border:1px solid var(--line);">
         <strong>Catatan Penyewa:</strong> <?= nl2br(e($r['catatan'])) ?>
+      </div>
+    <?php endif; ?>
+
+    <?php if ($ulasanSewa): ?>
+      <div style="margin-bottom:var(--sp-4);font-size:var(--fs-sm);padding:var(--sp-3);background:var(--cream);border-radius:var(--rad-sm);border:1px solid var(--line);">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);margin-bottom:4px;">
+          <strong>Ulasan Kepuasan Pelanggan</strong>
+          <span><?= render_bintang((float)$ulasanSewa['rating'], 14) ?> <b><?= (int)$ulasanSewa['rating'] ?>/5</b></span>
+        </div>
+        <div><?= nl2br(e($ulasanSewa['komentar'])) ?></div>
       </div>
     <?php endif; ?>
 
